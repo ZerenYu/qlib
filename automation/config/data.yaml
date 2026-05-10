@@ -1,0 +1,28 @@
+# Data layer: instruments, handler, dataset segments.
+# The auto-upgrade runner overrides date fields at runtime with the
+# last-30-trading-days window inferred from the qlib calendar.
+qlib_init:
+  provider_uri: "~/.qlib/qlib_data/cn_data"
+  region: cn
+
+market: csi300
+benchmark: SH000300
+
+handler:
+  class: Alpha158
+  module_path: qlib.contrib.data.handler
+  kwargs:
+    start_time: 2008-01-01
+    end_time: 2020-09-25
+    fit_start_time: 2008-01-01
+    fit_end_time: 2014-12-31
+    instruments: csi300
+
+# Segments are filled in by the runner so that:
+#   - train ends well before the test window
+#   - valid is the buffer between train and test
+#   - test is exactly the last 30 trading days
+segments:
+  train: [2008-01-01, 2014-12-31]
+  valid: [2015-01-01, 2016-12-31]
+  test:  [PLACEHOLDER, PLACEHOLDER]

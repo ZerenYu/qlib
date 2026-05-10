@@ -1,0 +1,47 @@
+# Strategy layer: signal model + portfolio strategy + backtest knobs.
+# Multiple candidates are listed; the auto-upgrade runner backtests each
+# against the same data layer and promotes the best performer.
+
+model:
+  class: LGBModel
+  module_path: qlib.contrib.model.gbdt
+  kwargs:
+    loss: mse
+    colsample_bytree: 0.8879
+    learning_rate: 0.2
+    subsample: 0.8789
+    lambda_l1: 205.6999
+    lambda_l2: 580.9768
+    max_depth: 8
+    num_leaves: 210
+    num_threads: 4
+
+backtest:
+  account: 100000000
+  exchange_kwargs:
+    freq: day
+    limit_threshold: 0.095
+    deal_price: close
+    open_cost: 0.0005
+    close_cost: 0.0015
+    min_cost: 5
+
+# Candidate strategies to evaluate. The current production champion is
+# stored in automation/results/champion.json; new candidates are promoted
+# only when they beat the champion on the last-30-days window.
+candidates:
+  - name: topk30_drop3
+    class: TopkDropoutStrategy
+    module_path: qlib.contrib.strategy.signal_strategy
+    kwargs: {topk: 30, n_drop: 3}
+  - name: topk50_drop5
+    class: TopkDropoutStrategy
+    module_path: qlib.contrib.strategy.signal_strategy
+    kwargs: {topk: 50, n_drop: 5}
+  - name: topk80_drop8
+    class: TopkDropoutStrategy
+    module_path: qlib.contrib.strategy.signal_strategy
+    kwargs: {topk: 80, n_drop: 8}
+
+# Metric used to rank candidates; must be a key produced by PortAnaRecord.
+selection_metric: "1day.excess_return_without_cost.information_ratio"
